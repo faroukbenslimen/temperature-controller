@@ -89,6 +89,20 @@ static void test_config_defaults(void)
       assert(m.temperature == 30.5);
   }
 
+  static void test_sensor_random(void)
+  {
+      Measurement a[5], b[5];
+      sensor_init(0, 0.0, 42);
+      for (int i = 0; i < 5; i++) assert(sensor_read(&a[i]) == 0);
+      sensor_init(0, 0.0, 42);
+      for (int i = 0; i < 5; i++) assert(sensor_read(&b[i]) == 0);
+      for (int i = 0; i < 5; i++) {
+          assert(a[i].temperature == b[i].temperature);
+          assert(a[i].temperature >= 10.0 && a[i].temperature <= 40.0);
+      }
+      assert(a[0].temperature != a[1].temperature);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -97,6 +111,7 @@ int main(void)
     test_config_load();
     test_config_missing_file();
     test_sensor_fixed();
+    test_sensor_random();
     printf("All tests passed\n");
     return 0;
 }
