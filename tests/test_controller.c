@@ -154,6 +154,19 @@ static void test_config_defaults(void)
       assert(alert_compute_level(&cfg, STATE_TOO_LOW, 17.0) == LEVEL_1);
   }
 
+  static void test_consecutive_alerts(void)
+  {
+      Config cfg;
+      config_defaults(&cfg);
+      alerts_init(3);
+      assert(alerts_update(&cfg, STATE_TOO_HIGH, 29.0) == LEVEL_NONE);
+      assert(alerts_update(&cfg, STATE_TOO_HIGH, 29.0) == LEVEL_NONE);
+      assert(alerts_update(&cfg, STATE_TOO_HIGH, 29.0) == LEVEL_2);
+      assert(alerts_update(&cfg, STATE_OK, 20.0) == LEVEL_NONE);
+      assert(alerts_update(&cfg, STATE_TOO_HIGH, 29.0) == LEVEL_NONE);
+      assert(alerts_update(&cfg, STATE_TOO_HIGH, 29.0) == LEVEL_NONE);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -167,6 +180,7 @@ int main(void)
     test_logger_open();
     test_logger_write();
     test_alert_levels();
+    test_consecutive_alerts();
     printf("All tests passed\n");
     return 0;
 }
