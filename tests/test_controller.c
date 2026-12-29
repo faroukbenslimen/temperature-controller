@@ -1,4 +1,5 @@
-﻿#include "alerts.h"
+﻿#include "actuator.h"
+#include "alerts.h"
 #include "logger.h"
 #include "decision.h"
 #include "sensor.h"
@@ -167,6 +168,17 @@ static void test_config_defaults(void)
       assert(alerts_update(&cfg, STATE_TOO_HIGH, 29.0) == LEVEL_NONE);
   }
 
+  static void test_actuator(void)
+  {
+      assert(actuator_decide(STATE_OK, LEVEL_NONE) == ACTION_NONE);
+      assert(actuator_decide(STATE_TOO_HIGH, LEVEL_1) == ACTION_COOLING);
+      assert(actuator_decide(STATE_TOO_LOW, LEVEL_2) == ACTION_HEATING);
+      assert(actuator_decide(STATE_TOO_HIGH, LEVEL_3) == ACTION_FORCED_COOLING);
+      assert(actuator_decide(STATE_TOO_LOW, LEVEL_3) == ACTION_FORCED_HEATING);
+      assert(actuator_name(ACTION_NONE) != NULL);
+      assert(actuator_name(ACTION_FORCED_COOLING) != NULL);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -181,6 +193,7 @@ int main(void)
     test_logger_write();
     test_alert_levels();
     test_consecutive_alerts();
+    test_actuator();
     printf("All tests passed\n");
     return 0;
 }
