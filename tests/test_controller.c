@@ -124,6 +124,24 @@ static void test_config_defaults(void)
       assert(remove("test_log.txt") == 0);
   }
 
+  static void test_logger_write(void)
+  {
+      assert(logger_write(NULL, STATE_OK, LEVEL_NONE, ACTION_NONE) == -1);
+      remove("test_log.txt");
+      assert(logger_open("test_log.txt") == 0);
+      Measurement m = { time(NULL), 30.5 };
+      assert(logger_write(&m, STATE_TOO_HIGH, LEVEL_2, ACTION_COOLING) == 0);
+      logger_close();
+      FILE *f = fopen("test_log.txt", "r");
+      assert(f != NULL);
+      char line[256];
+      assert(fgets(line, sizeof line, f) != NULL);
+      assert(strstr(line, "30.50;TOO_HIGH;LEVEL_2;COOLING") != NULL);
+      assert(line[4] == '-' && line[7] == '-' && line[13] == ':');
+      fclose(f);
+      assert(remove("test_log.txt") == 0);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -135,6 +153,7 @@ int main(void)
     test_sensor_random();
     test_decision();
     test_logger_open();
+    test_logger_write();
     printf("All tests passed\n");
     return 0;
 }
