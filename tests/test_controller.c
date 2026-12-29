@@ -1,4 +1,5 @@
-﻿#include "actuator.h"
+﻿#include "report.h"
+#include "actuator.h"
 #include "alerts.h"
 #include "logger.h"
 #include "decision.h"
@@ -179,6 +180,22 @@ static void test_config_defaults(void)
       assert(actuator_name(ACTION_FORCED_COOLING) != NULL);
   }
 
+  static void test_stats(void)
+  {
+      Stats st;
+      stats_init(&st);
+      Measurement m1 = { 1000, 20.0 }, m2 = { 1005, 29.0 }, m3 = { 1010, 32.0 };
+      stats_update(&st, &m1, LEVEL_NONE, 5);
+      stats_update(&st, &m2, LEVEL_2, 5);
+      stats_update(&st, &m3, LEVEL_3, 5);
+      assert(st.count == 3);
+      assert(st.sum == 81.0);
+      assert(st.min == 20.0 && st.max == 32.0);
+      assert(st.alerts_by_level[2] == 1 && st.alerts_by_level[3] == 1);
+      assert(st.alert_seconds == 10);
+      assert(st.first_ts == 1000 && st.last_ts == 1010);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -194,6 +211,7 @@ int main(void)
     test_alert_levels();
     test_consecutive_alerts();
     test_actuator();
+    test_stats();
     printf("All tests passed\n");
     return 0;
 }
