@@ -45,11 +45,32 @@ static void test_config_defaults(void)
       assert(remove("test_config.txt") == 0);
   }
 
+  static void test_config_load(void)
+  {
+      Config in, out;
+      config_defaults(&in);
+      in.seuil_max = 30.5;
+      in.intervalle_mesure = 2;
+      assert(config_save("test_config.txt", &in) == 0);
+      assert(config_load("test_config.txt", &out) == 0);
+      assert(out.seuil_max == 30.5);
+      assert(out.intervalle_mesure == 2);
+      assert(remove("test_config.txt") == 0);
+
+      FILE *f = fopen("test_bad.txt", "w");
+      assert(f != NULL);
+      fprintf(f, "intervalle_mesure=abc\n");
+      fclose(f);
+      assert(config_load("test_bad.txt", &out) == -1);
+      assert(remove("test_bad.txt") == 0);
+  }
+
 int main(void)
 {
     test_config_defaults();
     test_config_validate();
     test_config_save();
+    test_config_load();
     printf("All tests passed\n");
     return 0;
 }
