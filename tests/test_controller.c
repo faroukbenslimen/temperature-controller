@@ -1,4 +1,5 @@
-﻿#include <stdlib.h>
+﻿#include "sensor.h"
+#include <stdlib.h>
 #include <string.h>
 #include <assert.h>
 #include <stdio.h>
@@ -65,12 +66,37 @@ static void test_config_defaults(void)
       assert(remove("test_bad.txt") == 0);
   }
 
+  static void test_config_missing_file(void)
+  {
+      Config cfg;
+      assert(config_load("config_absent_test.txt", &cfg) == 0);
+      assert(cfg.seuil_min == 18.0);
+      assert(cfg.seuil_max == 26.0);
+      FILE *f = fopen("config_absent_test.txt", "r");
+      assert(f != NULL);
+      fclose(f);
+      assert(remove("config_absent_test.txt") == 0);
+  }
+
+  static void test_sensor_fixed(void)
+  {
+      Measurement m;
+      sensor_init(1, 30.5, 0);
+      assert(sensor_read(&m) == 0);
+      assert(m.temperature == 30.5);
+      assert(m.ts > 0);
+      assert(sensor_read(&m) == 0);
+      assert(m.temperature == 30.5);
+  }
+
 int main(void)
 {
     test_config_defaults();
     test_config_validate();
     test_config_save();
     test_config_load();
+    test_config_missing_file();
+    test_sensor_fixed();
     printf("All tests passed\n");
     return 0;
 }
