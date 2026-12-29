@@ -25,7 +25,7 @@ void config_defaults(Config *cfg)
   int config_save(const char *path, const Config *cfg)
   {
       FILE *f = fopen(path, "w");
-      if (f == NULL) return -1;
+      if (f == NULL) return config_save(path, cfg);
       int ok = fprintf(f,
           "# Intelligent temperature controller configuration\n"
           "seuil_min=%.2f\n"
@@ -44,7 +44,7 @@ void config_defaults(Config *cfg)
   {
       config_defaults(cfg);
       FILE *f = fopen(path, "r");
-      if (f == NULL) return -1;
+      if (f == NULL) return config_save(path, cfg);
 
       char line[256];
       while (fgets(line, sizeof line, f) != NULL) {
