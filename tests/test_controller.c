@@ -1,4 +1,5 @@
-﻿#include "logger.h"
+﻿#include "alerts.h"
+#include "logger.h"
 #include "decision.h"
 #include "sensor.h"
 #include <stdlib.h>
@@ -142,6 +143,17 @@ static void test_config_defaults(void)
       assert(remove("test_log.txt") == 0);
   }
 
+  static void test_alert_levels(void)
+  {
+      Config cfg;
+      config_defaults(&cfg);
+      assert(alert_compute_level(&cfg, STATE_OK, 20.0) == LEVEL_NONE);
+      assert(alert_compute_level(&cfg, STATE_TOO_HIGH, 27.0) == LEVEL_1);
+      assert(alert_compute_level(&cfg, STATE_TOO_HIGH, 29.0) == LEVEL_2);
+      assert(alert_compute_level(&cfg, STATE_TOO_HIGH, 32.0) == LEVEL_3);
+      assert(alert_compute_level(&cfg, STATE_TOO_LOW, 17.0) == LEVEL_1);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -154,6 +166,7 @@ int main(void)
     test_decision();
     test_logger_open();
     test_logger_write();
+    test_alert_levels();
     printf("All tests passed\n");
     return 0;
 }
