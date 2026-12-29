@@ -1,4 +1,5 @@
-﻿#include <string.h>
+﻿#include <stdlib.h>
+#include <string.h>
 #include <assert.h>
 #include <stdio.h>
 #include "config.h"
@@ -27,10 +28,28 @@ static void test_config_defaults(void)
       assert(config_validate(&cfg) == -1);
   }
 
+  static void test_config_save(void)
+  {
+      Config cfg;
+      config_defaults(&cfg);
+      assert(config_save("test_config.txt", &cfg) == 0);
+      FILE *f = fopen("test_config.txt", "r");
+      assert(f != NULL);
+      char buf[256];
+      int found = 0;
+      while (fgets(buf, sizeof buf, f) != NULL) {
+          if (strstr(buf, "seuil_min=18.00") != NULL) found = 1;
+      }
+      assert(found == 1);
+      fclose(f);
+      assert(remove("test_config.txt") == 0);
+  }
+
 int main(void)
 {
     test_config_defaults();
     test_config_validate();
+    test_config_save();
     printf("All tests passed\n");
     return 0;
 }
