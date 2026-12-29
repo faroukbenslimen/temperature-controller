@@ -1,4 +1,5 @@
-﻿#include "sensor.h"
+﻿#include "decision.h"
+#include "sensor.h"
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
@@ -103,6 +104,17 @@ static void test_config_defaults(void)
       assert(a[0].temperature != a[1].temperature);
   }
 
+  static void test_decision(void)
+  {
+      Config cfg;
+      config_defaults(&cfg);
+      assert(decision_evaluate(&cfg, 20.0) == STATE_OK);
+      assert(decision_evaluate(&cfg, 18.0) == STATE_OK);
+      assert(decision_evaluate(&cfg, 26.0) == STATE_OK);
+      assert(decision_evaluate(&cfg, 17.0) == STATE_TOO_LOW);
+      assert(decision_evaluate(&cfg, 29.0) == STATE_TOO_HIGH);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -112,6 +124,7 @@ int main(void)
     test_config_missing_file();
     test_sensor_fixed();
     test_sensor_random();
+    test_decision();
     printf("All tests passed\n");
     return 0;
 }
