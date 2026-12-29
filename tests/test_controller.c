@@ -196,6 +196,23 @@ static void test_config_defaults(void)
       assert(st.first_ts == 1000 && st.last_ts == 1010);
   }
 
+  static void test_report_write(void)
+  {
+      Config cfg;
+      config_defaults(&cfg);
+      Stats st;
+      stats_init(&st);
+      assert(report_write("test_report.txt", &cfg, &st) == 0);
+      FILE *f = fopen("test_report.txt", "r");
+      assert(f != NULL);
+      char content[1024] = {0};
+      assert(fread(content, 1, sizeof content - 1, f) > 0);
+      assert(strstr(content, "Readings: 0") != NULL);
+      assert(strstr(content, "Average: 0.00") != NULL);
+      fclose(f);
+      assert(remove("test_report.txt") == 0);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -212,6 +229,7 @@ int main(void)
     test_consecutive_alerts();
     test_actuator();
     test_stats();
+    test_report_write();
     printf("All tests passed\n");
     return 0;
 }
