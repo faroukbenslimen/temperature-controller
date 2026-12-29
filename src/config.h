@@ -5,4 +5,6 @@
 
 void config_defaults(Config *cfg);
 
+  int  config_validate(const Config *cfg);
+
 #endif
