@@ -1,4 +1,5 @@
-﻿#include "config.h"
+﻿#include <stdio.h>
+#include "config.h"
 
 void config_defaults(Config *cfg)
 {
@@ -17,4 +18,22 @@ void config_defaults(Config *cfg)
       if (cfg->marge_niveau1 <= 0 || cfg->marge_niveau1 >= cfg->marge_niveau2) return -1;
       if (cfg->alertes_consecutives < 1) return -1;
       return 0;
+  }
+
+  int config_save(const char *path, const Config *cfg)
+  {
+      FILE *f = fopen(path, "w");
+      if (f == NULL) return -1;
+      int ok = fprintf(f,
+          "# Intelligent temperature controller configuration\n"
+          "seuil_min=%.2f\n"
+          "seuil_max=%.2f\n"
+          "intervalle_mesure=%d\n"
+          "marge_niveau1=%.2f\n"
+          "marge_niveau2=%.2f\n"
+          "alertes_consecutives=%d\n",
+          cfg->seuil_min, cfg->seuil_max, cfg->intervalle_mesure,
+          cfg->marge_niveau1, cfg->marge_niveau2, cfg->alertes_consecutives) > 0;
+      if (fclose(f) != 0) ok = 0;
+      return ok ? 0 : -1;
   }
