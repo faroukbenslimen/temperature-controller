@@ -1,4 +1,5 @@
-﻿#include "decision.h"
+﻿#include "logger.h"
+#include "decision.h"
 #include "sensor.h"
 #include <stdlib.h>
 #include <string.h>
@@ -115,6 +116,14 @@ static void test_config_defaults(void)
       assert(decision_evaluate(&cfg, 29.0) == STATE_TOO_HIGH);
   }
 
+  static void test_logger_open(void)
+  {
+      assert(logger_open("nonexistent_dir/log.txt") == -1);
+      assert(logger_open("test_log.txt") == 0);
+      logger_close();
+      assert(remove("test_log.txt") == 0);
+  }
+
 int main(void)
 {
     test_config_defaults();
@@ -125,6 +134,7 @@ int main(void)
     test_sensor_fixed();
     test_sensor_random();
     test_decision();
+    test_logger_open();
     printf("All tests passed\n");
     return 0;
 }
