@@ -1,4 +1,5 @@
-﻿#include <assert.h>
+﻿#include <string.h>
+#include <assert.h>
 #include <stdio.h>
 #include "config.h"
 
@@ -14,9 +15,22 @@ static void test_config_defaults(void)
     assert(cfg.alertes_consecutives == 3);
 }
 
+  static void test_config_validate(void)
+  {
+      Config cfg;
+      config_defaults(&cfg);
+      assert(config_validate(&cfg) == 0);
+      cfg.seuil_min = 30.0;
+      assert(config_validate(&cfg) == -1);
+      config_defaults(&cfg);
+      cfg.intervalle_mesure = 0;
+      assert(config_validate(&cfg) == -1);
+  }
+
 int main(void)
 {
     test_config_defaults();
+    test_config_validate();
     printf("All tests passed\n");
     return 0;
 }
